@@ -34,10 +34,11 @@ the panel MCU or the presets area.
 5. Push B again: the page shows `END:` read-only for a moment, with no `B..` text; turning A returns to START and snaps again.
 6. OK, then play the scene: the clip starts at the chosen bar. Drums and other tracks are unchanged.
 7. v0.2 only: hold FUNC and turn A (shift: all loop clips in the scene move together, offsets kept); hold FUNC and turn B one click (set all). Scenes other than the one you opened are untouched.
-8. v0.3.2: on the START POS page, close and reopen it, then make one click or FUNC + B as the very first action: one click must move exactly one step from where the clip's START was, and FUNC + B must use this clip's bar.
+8. v0.3.3: on the START POS page, close and reopen it, then make one click or FUNC + B as the very first action: one click must move exactly one step from where the clip's START was, and FUNC + B must use this clip's bar.
    Then: on the EDIT page hold FUNC and turn D (clip list). Move a start with knob A: SEQ shows the remaining length; back to 1.1: SEQ returns to the full length.
 9. While the song plays, press EDIT, then leave: the timeline carries on.
-10. On a project you can afford to lose: save, power cycle, reopen: **are START and SEQ still as you set them?** (passed on our test unit with v0.3.1; please report if yours differs).
+   v0.3.3: stopped, view a scene that is not the first one on; EDIT, open the clip list, press PLAY: that scene plays and stays.
+10. On a project you can afford to lose: save, power cycle, reopen: **are START and SEQ still as you set them?** (passed on our test unit; please report if yours differs).
 
 ## Return to stock
 Put the official `SmplTrek.bin` on the card root (replacing the patched one) and repeat the flash steps. Then delete the file from the card.

@@ -1,4 +1,5 @@
 # v0.3.1 - loop-length fix and WARP switch (work in progress)
+> **Superseded by [v0.3.3](../v0.3.3/RELEASE.md):** pressing PLAY while the clip list is open starts the song from the first scene that is on.
 > **Superseded by [v0.3.2](../v0.3.2/RELEASE.md):** on the START POS page the first knob action after opening can use an old START value (wrong jump, or FUNC + B to the wrong bar).
 - Base: official SmplTrek 3.2.174 only. Expected output image sha256 `151963c8bd33e4003ed21b9ea479ff2202fc463aa20cae411cb18151c5e170c5`.
 - **Fix (v0.3 bug):** v0.3 stored the right loop lengths but the unit played the new LEN with the clip's OLD note length until the scene was reloaded.

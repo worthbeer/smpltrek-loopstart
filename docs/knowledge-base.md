@@ -183,4 +183,8 @@ Test unit: BOOT 1.0.17, PRESET 2.0.22, MCU 1.0.6 (one SmplTrek).
   (72 per quarter note), rebuilt only when the scene loads. Writing a record alone plays new LEN x old NOTE; v0.3.1 writes the cache too. [EMU]
 - START POS page: the view's own START copy (view+24) is not refreshed when the page opens. The stock knob starts from the clip table, stores at once and
   limits to file - 3000 frames; read the table, not the view (fixed in v0.3.2). [EMU]
+- A page of our own on top of the EDIT page must pass PLAY to its parent (parent = object word +4, button handler = vtable slot 4), otherwise PLAY starts
+  the project from the first enabled scene. [EMU, HW]
+- After a START change during playback the running pass finishes on the old cycle; about 0.12-0.14 bar before that boundary the track reads stopped, parked
+  at the new START, and the new loop starts at the boundary. [EMU; pause also heard on a unit]
 

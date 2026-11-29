@@ -1,4 +1,5 @@
 # v0.3.2 - START POS page fixes (work in progress)
+> **Superseded by [v0.3.3](../v0.3.3/RELEASE.md):** pressing PLAY while the clip list is open starts the song from the first scene that is on.
 - Base: official SmplTrek 3.2.174 only. Expected output image sha256 `66bc2efe5b88273974ac4c4b9b0f2b46e85e6a8bcf4b09911584a316f483a7aa`.
 - **Fix (all earlier releases):** on the START POS page the patch read the page's own copy of START, which is not refreshed when the page opens. The FIRST knob
   action after opening was therefore worked out from an old value: a wrong jump or step size, FUNC + B sending clips to the wrong bar, or FUNC + A not

@@ -22,10 +22,10 @@ please buy and support Sonicware's products.
 
 If Sonicware or any other rights holder has a concern about anything in this repository, please open an issue and it will be addressed promptly.
 
-## What it does (v0.3.2)
+## What it does (v0.3.3)
 
-> **If you built an earlier release, rebuild with v0.3.2.** All earlier releases could act on an old START value on the first knob action after opening the
-> START POS page; v0.3 also played changed loop lengths wrongly until the scene was reloaded.
+> **If you built an earlier release, rebuild with v0.3.3.** Earlier releases could act on an old START value on the first knob action after opening the
+> START POS page (fixed in v0.3.2), and from v0.3, PLAY with the clip list open started the song from the first scene (fixed in v0.3.3).
 
 **On a loop clip's START POS page** (EDIT on the track, then push the **B** knob):
 
@@ -37,7 +37,7 @@ If Sonicware or any other rights holder has a concern about anything in this rep
 
 **Clip list** (anywhere on a loop clip's EDIT page: hold FUNC and *turn* knob D): title `SCENE n PLAY/STOP`; columns T (track), STRT (start), NOW (play
 position), LN (audio length, bars), SEQ (loop length, bars). UP/DOWN or the VALUE knob selects; knob A moves the selected start; FUNC + knob A moves the others
-with it; OK opens that clip; CLR closes.
+with it; OK opens that clip; CLR closes; PLAY plays the viewed scene, as on the EDIT page.
 
 **Modulo looping:** after a START change the clip loops what is left (`clip length - start`); a start past a shorter clip's end wraps around it; START at 1.1
 restores the whole clip. This replaces the clip's SEQ loop length (also one you set by hand), and SAVE stores it.
@@ -49,15 +49,16 @@ length, so they play to their end, stay silent, then repeat. The others keep loo
 
 ## Status (read this)
 
-| v0.3.2 feature | On the test unit | Emulator and tests |
+| v0.3.3 | On the test unit | Emulator and tests |
 |---|---|---|
-| Beat snap + readout, shift, clip list, timeline continues after leaving EDIT | seen (earlier releases) | yes |
-| Modulo looping, WARP switch | tried (v0.3.1), general positive report | yes, on playback position |
-| START POS first-action and last-bar fixes (new) | not itemised yet | yes |
-| Loop starts and lengths survive Save | seen (v0.3.1) | yes |
+| START POS page: beat snap, shift, set all (first action included) | **passed** | yes |
+| Clip list, PLAY from the list, timeline continues after leaving EDIT | **passed** | yes |
+| Modulo looping (heard), WARP switch, restore at 1.1 | **passed** | yes, on playback position |
+| Loop starts and lengths after save + power cycle | **passed** | save writes only those values |
 | Time signatures other than 4/4 | untested (4 beats per bar assumed) | untested |
 
-Loops behave predictably while the scene is held in EDIT; on the timeline some leave gaps. See [releases/v0.3.2/RELEASE.md](releases/v0.3.2/RELEASE.md).
+"Passed" is the author's checklist on one unit. A START change made while playing takes effect at the next repeat, with a short pause just before it.
+Loops behave predictably while the scene is held in EDIT; on the timeline some leave gaps. See [releases/v0.3.3/RELEASE.md](releases/v0.3.3/RELEASE.md).
 
 The beat grid is each clip's own: beat = file length / (whole bars x 4), falling back to the project tempo when the file is not (within 2%)
 a whole number of bars.
@@ -68,9 +69,9 @@ You need your own official `SmplTrek.bin` for **3.2.174** (sha256 `3b6848b0f041b
 from Sonicware, and Python 3. Prebuilt payloads are in `releases/`, so no compiler is needed:
 
 ```sh
-python3 -I tools/build_image.py /path/to/official/SmplTrek.bin releases/v0.3.2/payload.bin releases/v0.3.2/symbols.txt out/SmplTrek.bin out/recipe.json
+python3 -I tools/build_image.py /path/to/official/SmplTrek.bin releases/v0.3.3/payload.bin releases/v0.3.3/symbols.txt out/SmplTrek.bin out/recipe.json
 python3 -I vendor/sonicware_integrity.py verify --profile smpltrek out/SmplTrek.bin      # must say 2/2 integrity fields match
-shasum -a 256 out/SmplTrek.bin    # v0.3.2: 66bc2efe5b88273974ac4c4b9b0f2b46e85e6a8bcf4b09911584a316f483a7aa
+shasum -a 256 out/SmplTrek.bin    # v0.3.3: 594f2a784c202ecaef9d2d51a9f6b3d452faa0a893b4dfad66c6505727008b4a
 ```
 
 `build_image.py` checks the source hash, appends one small code section (about 8 KB at `0xC3F00000`), redirects three function pointers of the
@@ -82,7 +83,7 @@ Then flash it like any official update, but **read [docs/flashing-and-recovery.m
 
 ## Repository layout
 
-- `src/payload.c`, `src/link.ld`: the patch (C, no libc, runs inside the stock firmware's page handlers).
+- `src/`: the patch (C, no libc, runs inside the stock firmware's page handlers). `payload.c` includes the other files; `link.ld` places it.
 - `tools/build_image.py`: makes the update file from your official one. `vendor/`: the container/CRC tool from smpltrek-re (MIT).
 - `releases/`: prebuilt payloads, symbol lists, recipes and the expected output hashes. No firmware.
 - `docs/knowledge-base.md`: what we learned about the firmware (addresses, data layouts, behaviours, how it was verified).
