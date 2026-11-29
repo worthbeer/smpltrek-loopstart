@@ -181,4 +181,6 @@ Test unit: BOOT 1.0.17, PRESET 2.0.22, MCU 1.0.6 (one SmplTrek).
 - A payload of 7,952 bytes at 0xC3F00000 has run on a unit. [HW]
 - Note-length cache: the engine reads LEN live from the clip record but takes the NOTE length from a per-track cache, 0xC1434678 + 0x4D4*track
   (72 per quarter note), rebuilt only when the scene loads. Writing a record alone plays new LEN x old NOTE; v0.3.1 writes the cache too. [EMU]
+- START POS page: the view's own START copy (view+24) is not refreshed when the page opens. The stock knob starts from the clip table, stores at once and
+  limits to file - 3000 frames; read the table, not the view (fixed in v0.3.2). [EMU]
 

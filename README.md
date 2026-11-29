@@ -22,9 +22,10 @@ please buy and support Sonicware's products.
 
 If Sonicware or any other rights holder has a concern about anything in this repository, please open an issue and it will be addressed promptly.
 
-## What it does (v0.3.1)
+## What it does (v0.3.2)
 
-> **If you built v0.3, rebuild with v0.3.1:** v0.3 played changed loop lengths wrongly until the scene was reloaded.
+> **If you built an earlier release, rebuild with v0.3.2.** All earlier releases could act on an old START value on the first knob action after opening the
+> START POS page; v0.3 also played changed loop lengths wrongly until the scene was reloaded.
 
 **On a loop clip's START POS page** (EDIT on the track, then push the **B** knob):
 
@@ -48,16 +49,15 @@ length, so they play to their end, stay silent, then repeat. The others keep loo
 
 ## Status (read this)
 
-| v0.3.1 feature | On the test unit | Emulator |
+| v0.3.2 feature | On the test unit | Emulator and tests |
 |---|---|---|
-| Beat snap + readout (v0.1), shift (v0.2) | seen | yes |
-| Clip list page; timeline continues after leaving EDIT | seen | yes |
-| Modulo looping with the loop-length fix, WARP switch | tried, general positive report | yes, on playback position |
-| Full loop restored at 1.1; set all with wrapping; OK jump | not individually confirmed | yes (OK jump: earlier build) |
-| Loop starts and lengths survive Save | seen (author's save test) | yes |
+| Beat snap + readout, shift, clip list, timeline continues after leaving EDIT | seen (earlier releases) | yes |
+| Modulo looping, WARP switch | tried (v0.3.1), general positive report | yes, on playback position |
+| START POS first-action and last-bar fixes (new) | not itemised yet | yes |
+| Loop starts and lengths survive Save | seen (v0.3.1) | yes |
 | Time signatures other than 4/4 | untested (4 beats per bar assumed) | untested |
 
-Loops behave predictably while the scene is held in EDIT; on the timeline some leave gaps. See [releases/v0.3.1/RELEASE.md](releases/v0.3.1/RELEASE.md).
+Loops behave predictably while the scene is held in EDIT; on the timeline some leave gaps. See [releases/v0.3.2/RELEASE.md](releases/v0.3.2/RELEASE.md).
 
 The beat grid is each clip's own: beat = file length / (whole bars x 4), falling back to the project tempo when the file is not (within 2%)
 a whole number of bars.
@@ -68,9 +68,9 @@ You need your own official `SmplTrek.bin` for **3.2.174** (sha256 `3b6848b0f041b
 from Sonicware, and Python 3. Prebuilt payloads are in `releases/`, so no compiler is needed:
 
 ```sh
-python3 -I tools/build_image.py /path/to/official/SmplTrek.bin releases/v0.3.1/payload.bin releases/v0.3.1/symbols.txt out/SmplTrek.bin out/recipe.json
+python3 -I tools/build_image.py /path/to/official/SmplTrek.bin releases/v0.3.2/payload.bin releases/v0.3.2/symbols.txt out/SmplTrek.bin out/recipe.json
 python3 -I vendor/sonicware_integrity.py verify --profile smpltrek out/SmplTrek.bin      # must say 2/2 integrity fields match
-shasum -a 256 out/SmplTrek.bin    # v0.3.1: 151963c8bd33e4003ed21b9ea479ff2202fc463aa20cae411cb18151c5e170c5
+shasum -a 256 out/SmplTrek.bin    # v0.3.2: 66bc2efe5b88273974ac4c4b9b0f2b46e85e6a8bcf4b09911584a316f483a7aa
 ```
 
 `build_image.py` checks the source hash, appends one small code section (about 8 KB at `0xC3F00000`), redirects three function pointers of the

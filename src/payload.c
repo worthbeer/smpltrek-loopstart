@@ -1,4 +1,4 @@
-/* smpltrek-loopstart v0.3.1: loop-clip START in beats/bars, scene-wide shift / set-all, a clip list page, "modulo" looping with a WARP switch, and release of the
+/* smpltrek-loopstart v0.3.2: loop-clip START in beats/bars, scene-wide shift / set-all, a clip list page, "modulo" looping with a WARP switch, and release of the
  * scene hold when leaving the clip EDIT page.   SmplTrek SYSTEM 3.2.174 ONLY.
  * Appended-section payload linked at 0xC3F00000 (link.ld). Hooks = three words of the AppLoopTrackView vtable (vptr 0xC16C5978):
  * close (slot 1, word 0xC16C597C), handleEncoder (+28, word 0xC16C5994) and draw (+56, word 0xC16C59B0).
@@ -83,18 +83,21 @@ static u32 line_of(u32 k, u32 f) { return (k * f) >> 4; }
 static u32 beat_floor(u32 p, u32 f) { return divu(p << 4, f); }
 static u32 align_down(u32 k, u32 u) { return divu(k, u) * u; }
 
-static void fmt_pos(char *o, s32 p, u32 len) {     // "B65.3": bar.beat (1-based) of the nearest beat line
+
+static char *put_dec(char *o, u32 n) {
+    char t[12]; int k = 0;
+    do { u32 d = divu(n, 10); t[k++] = (char)('0' + (n - d * 10)); n = d; } while (n && k < 11);
+    while (k) *o++ = t[--k];
+    return o;
+}
+static void fmt_posf(char *o, u32 p, u32 f) {            // "B3.2": bar.beat the position p is IN (floor, not nearest)
+    u32 beats = divu(p << 4, f);
+    u32 bar = divu(beats, BEATS_PER_BAR), beat = beats - bar * BEATS_PER_BAR;
+    *o++ = 'B'; o = put_dec(o, bar + 1); *o++ = '.'; *o++ = (char)('0' + beat + 1); *o = 0;
+}
+static void fmt_pos(char *o, s32 p, u32 len) {     // "B65.3": bar.beat (1-based) of the NEAREST beat line
     u32 f = fpb16(len);
-    u32 q = (p < 0) ? 0 : (u32)p;
-    u32 beats = divu((q << 4) + (f >> 1), f);
-    u32 bar = divu(beats, BEATS_PER_BAR);
-    u32 beat = beats - bar * BEATS_PER_BAR;
-    bar += 1; beat += 1;
-    char t[12]; int n = 0;
-    *o++ = 'B';
-    do { u32 d = divu(bar, 10); t[n++] = '0' + (bar - d * 10); bar = d; } while (bar && n < 10);
-    while (n) *o++ = t[--n];
-    *o++ = '.'; *o++ = '0' + beat; *o = 0;
+    fmt_posf(o, (p < 0 ? 0u : (u32)p) + (f >> 5), f);      // half a beat further, then "the beat we are in"
 }
 
 void loopstart_draw(void *self, void *canvas) {
@@ -113,7 +116,6 @@ void loopstart_draw(void *self, void *canvas) {
  * on the clip EDIT page; CLR (or the REC key, like AppSystemInfo) closes it with the firmware's close_page. */
 static u32 hello_vt[24]  = { 0xFFFFFFFFu };     // non-zero initialiser keeps these in the loaded .data, not .bss
 static u32 hello_obj[96] = { 0xFFFFFFFFu };
-static u32 hello_state   = 1;                   // 1 = vtable not built yet, 0 = built
 
 static void hello_text(void *canvas, const char *s, int x, int y) {
     int xy[2] = { x, y };
@@ -136,14 +138,11 @@ static int hello_buttons(void *self, const u8 *msg) {   // msg: +4 64-bit key ma
     return 0;
 }
 static void hello_open(void *parent) {
-    if (hello_state) {
-        for (int i = 0; i < 20; i++) hello_vt[i] = ((const u32 *)SYSINFO_VTABLE)[i];   // header words + 18 slots
-        hello_vt[2 + 4]  = (u32)(void *)clips_buttons;
-        hello_vt[2 + 7]  = (u32)(void *)clips_enc;
-        hello_vt[2 + 14] = (u32)(void *)clips_draw;
-        hello_vt[2 + 15] = (u32)(void *)clips_title;
-        hello_state = 0;
-    }
+    for (int i = 0; i < 20; i++) hello_vt[i] = ((const u32 *)SYSINFO_VTABLE)[i];   // header words + 18 slots (rebuilt on every open: same result)
+    hello_vt[2 + 4]  = (u32)(void *)clips_buttons;
+    hello_vt[2 + 7]  = (u32)(void *)clips_enc;
+    hello_vt[2 + 14] = (u32)(void *)clips_draw;
+    hello_vt[2 + 15] = (u32)(void *)clips_title;
     for (int i = 0; i < 96; i++) hello_obj[i] = 0;
     clips_sel = (u32)dp296();                                                       // start the selection on the clip you came from
     FN(void*, FW_BASE_CTOR, (void*))(hello_obj);
@@ -253,12 +252,6 @@ static void macro_move(int cur, s32 beats, int absolute) {
 /* ---------------- clip list page (v0.3 experiment) ----------------
  * Read-only list of the loop clips in the current scene: track, START as bar.beat on that clip's own grid, and the clip's length in bars.
  * Reads the live clip table every frame, so it follows any edit. Opened by FUNC + knob D on the clip EDIT page; CLR closes it. */
-static char *put_dec(char *o, u32 n) {
-    char t[12]; int k = 0;
-    do { u32 d = divu(n, 10); t[k++] = (char)('0' + (n - d * 10)); n = d; } while (n && k < 11);
-    while (k) *o++ = t[--k];
-    return o;
-}
 static char *put_str(char *o, const char *s) { while (*s) *o++ = *s++; return o; }
 
 static int clips_pick(s32 sc, int dir) {            // the selected track if it is still a listed clip (else the first one), moved dir rows with wrap; -1 = none
@@ -297,6 +290,15 @@ static int clips_buttons(void *self, const u8 *msg) {   // UP/DOWN move the sele
     return 0;
 }
 
+/* After a START knob moved clip `tr` from `from` to `to` frames: alone it loops what remains; with FUNC held all the other clips follow. */
+static __attribute__((noinline)) void after_knob(int tr, s32 from, s32 to, u32 f) {
+    if (!func_held()) { set_loop(tr, 0); return; }
+    s32 d = to - from; u32 ad = d < 0 ? (u32)(-d) : (u32)d;
+    s32 nb = (s32)divu((ad << 4) + (f >> 1), f);
+    macro_move(tr, d < 0 ? -nb : nb, 0);
+    loops_all();
+}
+
 static int clips_enc(void *self, int enc, int delta) {  // knob A: START of the selected clip +/- beats (FUNC held: all other loop clips follow); VALUE knob: move selection
     (void)self;
     s32 sc = FN(s32, FW_STORE_SCENE, (void))();
@@ -316,21 +318,10 @@ static int clips_enc(void *self, int enc, int delta) {  // knob A: START of the 
     if (nv > hi) nv = (s32)line_of(beat_floor((u32)hi, f), f);      // last line that fits
     if (nv == old) return 1;
     commit_other(tr, nv);
-    if (!func_held()) set_loop(tr, 0);
-    else {
-        s32 d = nv - old; u32 ad = d < 0 ? (u32)(-d) : (u32)d;
-        s32 nb = (s32)divu((ad << 4) + (f >> 1), f);
-        macro_move(tr, d < 0 ? -nb : nb, 0);
-        loops_all();
-    }
+    after_knob(tr, old, nv, f);
     return 1;
 }
 
-static void fmt_posf(char *o, u32 p, u32 f) {            // "B3.2": bar.beat the position p is IN (floor, not nearest)
-    u32 beats = divu(p << 4, f);
-    u32 bar = divu(beats, BEATS_PER_BAR), beat = beats - bar * BEATS_PER_BAR;
-    *o++ = 'B'; o = put_dec(o, bar + 1); *o++ = '.'; *o++ = (char)('0' + beat + 1); *o = 0;
-}
 static char *put_pad(char *o, const char *s, int width) {
     int n = 0; while (*s) { *o++ = *s++; n++; }
     do { *o++ = ' '; } while (++n < width);   // always at least one space: columns never touch
@@ -412,13 +403,17 @@ static void commit_edit(void *self, int track, s32 v) {
     dp1240_set60();
 }
 
+static __attribute__((noinline)) s32 start_of(int track) { return clip_rec(track, FN(s32, FW_STORE_SCENE, (void))())[0]; }
+
 /* After the stock handler: if the pending START moved, put it on a beat line (a bigger turn = whole bars). */
 void loopstart_enc(void *self, int enc, int delta) {
     if (enc == 3 && func_held()) { hello_open(self); return; }      // FUNC + knob D: open the hello page 
-    s32 v0 = ((s32*)self)[6];
-    FN(void, FW_ENC_ORIG, (void*,int,int))(self, enc, delta);
-    s32 v1 = ((s32*)self)[6];
     int track = dp296();
+    /* The page's own START copy (self+24) is STALE until the first turn after opening: take the START from the clip table, which is also what the
+     * stock knob starts from and writes to [EMU, measured]. */
+    s32 v0 = start_of(track);
+    FN(void, FW_ENC_ORIG, (void*,int,int))(self, enc, delta);
+    s32 v1 = start_of(track);
 
     if (dp300() != 1 || dp304() != 0) return;                 // only the START POS page: never touch END-mode edits
     int setall = (enc == 1 && func_held());
@@ -430,7 +425,7 @@ void loopstart_enc(void *self, int enc, int delta) {
     if (hi < 0) hi = 0;
 
     if (setall) {                                                       // FUNC + knob B: SET ALL (this clip included) to one bar
-        u32 cur = (u32)(v1 < 0 ? 0 : v1);
+        u32 cur = (u32)(v0 < 0 ? 0 : v0);
         u32 bi = divu(cur + (barfr >> 1), barfr);                      // nearest bar to this clip's START
         s32 tc = (s32)line_of(bi * BEATS_PER_BAR, f);
         if (tc > hi) {                                                  // last whole bar that fits this clip
@@ -467,21 +462,16 @@ void loopstart_enc(void *self, int enc, int delta) {
     s32 t = (s32)line_of(kt, f);
     if (t > hi) {                                   // back off to the last aligned line that fits
         u32 kh = (hi > 0) ? beat_floor((u32)hi, f) : 0;
-        t = (s32)line_of(align_down(kh, unit), f);
+        u32 kl = align_down(kh, unit);
+        if (up && kl <= k) kl = kh;                 // that bar line is not AHEAD of us (START is in the last bar): go to the last beat that fits
+        t = (s32)line_of(kl, f);
     }
     if (t < 0) t = 0;
 
     if (t != v1) {
         commit_edit(self, track, t);
     }
-    if (t != v0 && !func_held()) set_loop(track, 0);   // a single clip's START change: it loops what remains
-    if (func_held() && t != v0) {                   // FUNC + knob A: SHIFT every other loop clip by the same beats
-        s32 d = t - v0;
-        u32 ad = d < 0 ? (u32)(-d) : (u32)d;
-        s32 nb = (s32)divu((ad << 4) + (f >> 1), f);
-        macro_move(track, d < 0 ? -nb : nb, 0);
-        loops_all();
-    }
+    if (t != v0) after_knob(track, v0, t, f);       // loop what remains; FUNC + knob A shifts every other clip too
 }
 
 /* Leaving the clip EDIT page (vtable slot 1): the stock page latches the scene HOLD flag (DP+680 = 0) when you enter it during playback and never

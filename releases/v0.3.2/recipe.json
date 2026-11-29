@@ -1,0 +1,37 @@
+{
+ "source_sha256": "3b6848b0f041bcf23c73d4b0357d2f3d6dc9e7e03752b32ff7322e91e6814e53",
+ "output_sha256": "66bc2efe5b88273974ac4c4b9b0f2b46e85e6a8bcf4b09911584a316f483a7aa",
+ "output_len": 1961797,
+ "payload_sha256": "3b1d48b158befde0cff10b4a6c49fa1a9ef64528a2afb0b6da6ecedefb0e005b",
+ "payload_len": 8104,
+ "load": "0xc3f00000",
+ "hooks": [
+  {
+   "vtable_word": "0xc16c5994",
+   "file_offset": 1885628,
+   "old": "0xc1560350",
+   "new": "0xc3f00100",
+   "symbol": "loopstart_enc"
+  },
+  {
+   "vtable_word": "0xc16c59b0",
+   "file_offset": 1885656,
+   "old": "0xc1561554",
+   "new": "0xc3f00000",
+   "symbol": "loopstart_draw"
+  },
+  {
+   "vtable_word": "0xc16c597c",
+   "file_offset": 1885604,
+   "old": "0xc15608b4",
+   "new": "0xc3f01cc0",
+   "symbol": "loopstart_leave"
+  }
+ ],
+ "header_edits": {
+  "0x4": "0x1def45",
+  "0x2c": "0x1def15",
+  "0x34": "0x1def15",
+  "0x50": "0x8"
+ }
+}
