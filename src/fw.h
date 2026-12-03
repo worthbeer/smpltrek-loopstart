@@ -34,7 +34,7 @@ typedef unsigned char u8;
 #define GREY             15
 #define FLAG_TOL         16            // frames: a value this close to a line counts as on it
 
-/* Memory the patch reads or writes directly (found and checked in the emulator; docs: docs/knowledge-base.md) */
+/* Memory the patch reads or writes directly (found and checked in the emulator; docs: KNOWLEDGE_BASE 5e-5h) */
 #define TRK_TABLE        0xC14EB798u   // + 72*n: per loop track state. +8 play state, +36 pointer to the playback record; bank B is entry n + 10
 #define LOOP_REC_BASE    0xC143A6E8u   // + track*140 + scene*1400: loop record. Byte +2 = LEN, byte +4 = NOTE code
 #define NOTE_CACHE_BASE  0xC1434678u   // + track*0x4D4: the engine's cached NOTE length (72 per quarter)

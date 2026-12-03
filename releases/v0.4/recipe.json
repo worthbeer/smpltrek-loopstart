@@ -1,0 +1,51 @@
+{
+ "source_sha256": "3b6848b0f041bcf23c73d4b0357d2f3d6dc9e7e03752b32ff7322e91e6814e53",
+ "output_sha256": "3b179e33ed3b7b610225f821434bfcfc99047d191e304f4bade414a2844e2c74",
+ "output_len": 1981349,
+ "payload_sha256": "dedc6b2cca923bd42950034427649d004097dbee4b50c246ca91f318728bc6f8",
+ "payload_len": 27656,
+ "load": "0xc3f00000",
+ "hooks": [
+  {
+   "vtable_word": "0xc16c5994",
+   "file_offset": 1885628,
+   "old": "0xc1560350",
+   "new": "0xc3f00120",
+   "symbol": "loopstart_enc"
+  },
+  {
+   "vtable_word": "0xc16c59b0",
+   "file_offset": 1885656,
+   "old": "0xc1561554",
+   "new": "0xc3f00000",
+   "symbol": "loopstart_draw"
+  },
+  {
+   "vtable_word": "0xc16c597c",
+   "file_offset": 1885604,
+   "old": "0xc15608b4",
+   "new": "0xc3f063a0",
+   "symbol": "loopstart_leave"
+  },
+  {
+   "vtable_word": "0xc16c4bdc",
+   "file_offset": 1882116,
+   "old": "0xc1552260",
+   "new": "0xc3f05380",
+   "symbol": "loopstart_render"
+  },
+  {
+   "vtable_word": "0xc16c5d68",
+   "file_offset": 1886608,
+   "old": "0xc15d3638",
+   "new": "0xc3f06340",
+   "symbol": "loopstart_home"
+  }
+ ],
+ "header_edits": {
+  "0x4": "0x1e3ba5",
+  "0x2c": "0x1e3b75",
+  "0x34": "0x1e3b75",
+  "0x50": "0x8"
+ }
+}

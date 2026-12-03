@@ -4,6 +4,7 @@
  * Reads the live tables every frame, so it follows any edit. Opened by FUNC + knob D on the clip EDIT page; CLR closes it. */
 static char *put_str(char *o, const char *s) { while (*s) *o++ = *s++; return o; }
 
+static void sil_open(void *parent);                       // silpage.h
 static int clips_pick(s32 sc, int dir) {            // the selected track if it is still a listed clip (else the first one), moved dir rows with wrap; -1 = none
     signed char v[MAX_TRACKS]; int n = 0, i = 0;
     for (int tr = 0; tr < MAX_TRACKS; tr++)
@@ -51,9 +52,9 @@ static __attribute__((noinline)) void after_knob(int tr, s32 from, s32 to, u32 f
 }
 
 static int clips_enc(void *self, int enc, int delta) {  // knob A: START of the selected clip +/- beats (FUNC held: all other loop clips follow); VALUE knob: move selection
-    (void)self;
     s32 sc = FN(s32, FW_STORE_SCENE, (void))();
     if ((u32)sc >= MAX_SCENES) return 0;      // SAFETY: see loopstart_enc
+    if (enc == 2 && func_held()) { sil_open(self); return 1; }   // FUNC + knob C: the SILENCE page
     if (enc == 4) { clips_move(sc, delta > 0 ? +1 : -1); return 1; }
     if (enc == 1 && func_held()) { clips_warp = delta > 0 ? 1u : 2u; loops_all(); return 1; }   // FUNC + knob B: right = WARP on, left = off
     if (enc != 0) return 0;
@@ -91,6 +92,7 @@ static void clips_title(void *self, void *canvas) {
 
 static void clips_draw(void *self, void *canvas) {
     (void)self;
+    sil_tick();
     s32 sc = FN(s32, FW_STORE_SCENE, (void))();
     page_text(canvas, "T STRT NOW   LN  SEQ", 6, 16);
     int cur = clips_pick(sc, 0);

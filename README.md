@@ -22,6 +22,19 @@ please buy and support Sonicware's products.
 
 If Sonicware or any other rights holder has a concern about anything in this repository, please open an issue and it will be addressed promptly.
 
+## What's new in v0.4 (work in progress): SILENCE and LOOPER
+
+Open the page from the clip list with FUNC + knob C. **SILENCE** mutes a stretch of a loop track (playback only, saved per project and scene, also in exports).
+**LOOPER** records a section of 1 to 8 bars as it plays: **MASK** plays copies in place of the next bars, **INS** plays copies and pushes the rest later.
+Full controls, test status and known behaviour: [releases/v0.4/RELEASE.md](releases/v0.4/RELEASE.md). Positions on the page count from the loop's own start.
+
+| v0.4 | On the test unit | Emulator and tests |
+|---|---|---|
+| SILENCE: per track and scene, save + reload, resets, mixdown and stems export | **passed** | yes |
+| LOOPER: MASK heard, MASK / INS switched live, saved lines read back | **passed** (previous build) | yes |
+| MASK / INS names, dropping one line, live stress | not yet run on the unit | yes |
+| Effects sends, export with a loop armed, Global tracks / takes, scenes on REPEAT, near 128 bars | **untested** | partly |
+
 ## What it does (v0.3.3)
 
 > **If you built an earlier release, rebuild with v0.3.3.** Earlier releases could act on an old START value on the first knob action after opening the
@@ -69,13 +82,12 @@ You need your own official `SmplTrek.bin` for **3.2.174** (sha256 `3b6848b0f041b
 from Sonicware, and Python 3. Prebuilt payloads are in `releases/`, so no compiler is needed:
 
 ```sh
-python3 -I tools/build_image.py /path/to/official/SmplTrek.bin releases/v0.3.3/payload.bin releases/v0.3.3/symbols.txt out/SmplTrek.bin out/recipe.json
+python3 -I tools/build_image.py /path/to/official/SmplTrek.bin releases/v0.4/payload.bin releases/v0.4/symbols.txt out/SmplTrek.bin out/recipe.json
 python3 -I vendor/sonicware_integrity.py verify --profile smpltrek out/SmplTrek.bin      # must say 2/2 integrity fields match
-shasum -a 256 out/SmplTrek.bin    # v0.3.3: 594f2a784c202ecaef9d2d51a9f6b3d452faa0a893b4dfad66c6505727008b4a
+shasum -a 256 out/SmplTrek.bin    # v0.4: 3b179e33ed3b7b610225f821434bfcfc99047d191e304f4bade414a2844e2c74 (v0.3.3: 594f2a78...)
 ```
 
-`build_image.py` checks the source hash, appends one small code section (about 8 KB at `0xC3F00000`), redirects three function pointers of the
-clip-edit page, reseals the update file's CRCs, and verifies that nothing else changed
+`build_image.py` checks the source hash, appends one code section (about 27 KB at `0xC3F00000` in v0.4), redirects five function pointers (the clip-edit page, the loop track's audio routine and the home screen), reseals the update file's CRCs, and verifies that nothing else changed
 (older releases v0.1 and v0.2 were built with the builder of their own commit).
 To rebuild the payload from source you need a `tic6x-elf` GCC (13.3.0 tested): `scripts/build_payload.sh`.
 
