@@ -26,7 +26,7 @@ If Sonicware or any other rights holder has a concern about anything in this rep
 
 Open the page from the clip list with FUNC + knob C. **SILENCE** mutes a stretch of a loop track (playback only, saved per project and scene, also in exports).
 **LOOPER** records a section of 1 to 8 bars as it plays: **MASK** plays copies in place of the next bars, **INS** plays copies and pushes the rest later.
-Full controls, test status and known behaviour: [releases/v0.4/RELEASE.md](releases/v0.4/RELEASE.md). Positions on the page count from the loop's own start.
+One-page controls: [docs/cheatsheet.md](docs/cheatsheet.md). Full controls, test status and known behaviour: [releases/v0.4/RELEASE.md](releases/v0.4/RELEASE.md). Positions on the page count from the loop's own start.
 
 | v0.4 | On the test unit | Emulator and tests |
 |---|---|---|
